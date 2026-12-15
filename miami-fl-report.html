@@ -26,6 +26,8 @@ input:focus{border-color:var(--teal-bright)}
 button{width:100%;font-size:19px;font-weight:800;padding:16px;border:0;border-radius:14px;background:var(--teal);color:#06231d;cursor:pointer}
 button[disabled]{opacity:.6;cursor:wait}
 .note{margin:0;text-align:center;font-size:14px;color:var(--dim)}
+.bonus5{margin:6px 0 0;text-align:center;color:var(--gold);font-size:22px;font-weight:800}
+.consent{margin:0;text-align:center;font-size:12px;line-height:1.4;color:var(--dim)}
 .confirm{background:var(--card2);border:1px solid var(--gold);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .confirm[hidden]{display:none}
 .confirm p{margin:0;font-size:16px;line-height:1.45;color:var(--text)}
@@ -87,6 +89,7 @@ button{padding:14px;font-size:18px}
 <div class="brand"><span class="dot"></span>Catamarans.boats · Powered by AI Boat Leads</div>
 <div class="card" id="formCard">
 <h1>Free 2026 Miami <span style="color:#fff">Catamaran Buyer’s Guide</span></h1>
+<p class="bonus5">+ a $5 Amazon eGift Card</p>
 <script>(function(){try{var o=new URLSearchParams(location.search).get('offer');if(o)sessionStorage.setItem('offer',o);else o=sessionStorage.getItem('offer');if(o==='brands'){window.OFFER='brands';var h=document.querySelector('h1');h.innerHTML='Compare 2026 Miami <span style="color:#fff">Catamaran Brands</span>';var q=document.getElementById('captSays');if(q)q.textContent='“I compared the top catamaran brands side by side so you don’t have to.”';document.title='Compare 2026 Miami Catamaran Brands | '+location.hostname;}}catch(e){}})();</script>
 <div class="ask" id="askStep" hidden>
 <p class="q">Download Now?</p>
@@ -100,9 +103,9 @@ button{padding:14px;font-size:18px}
 <div class="hpf" aria-hidden="true"><label for="hp_field">Leave this empty</label><input id="hp_field" name="hp_field" tabindex="-1" autocomplete="off"></div>
 <p class="err" id="err" role="alert"></p>
 <div class="confirm" id="confirmBox" hidden><p id="confirmText"></p><div class="cbtns"><button type="button" class="alt" id="fixBtn">Fix my email</button><button type="button" id="yesBtn">Yes, send it</button></div></div>
-<button type="submit" id="go">Get My Guide Now</button>
-<p class="consent" style="margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--dim,#8FA3AD);text-align:center">By submitting, I agree that AI Boat Leads may share my first name, email and boat-type interest with local boat dealers and with its marine insurance, lending and boat club partners, who may email me about my boat purchase. See our <a href="https://aiboatleads.com/privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy Policy</a>.</p>
-<p class="note">Free. We’ll also email you a copy.</p>
+<button type="submit" id="go">Get My Buyer&rsquo;s Guide + $5 eGift Card</button>
+<p class="note">Free, plus a $5 Amazon eGift Card sent to your email.</p>
+<p class="consent" style="margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--dim,#8FA3AD);text-align:center">I agree AI Boat Leads may share my info with boat-related businesses that may contact me. <a href="https://aiboatleads.com/privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy Policy</a></p>
 </div>
 </form>
 <form id="nameForm" novalidate hidden>
@@ -173,7 +176,7 @@ if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { fail('Please enter a valid e
 go.disabled = true; go.textContent = 'Checking…';
 post({ action: 'check', email: email }).then(function (c) {
 if (!c || !c.ok) return showProblem(c);
-if (c.verified) return submitForm(name, email);
+if (c.verified) { VERIFIED = true; return submitForm(name, email); }
 go.disabled = false; go.textContent = GO_LABEL;
 confirmText.textContent = "We couldn't confirm " + email + '. Is it right?';
 confirmBox.hidden = false; go.style.display = 'none'; ev_('confirm_shown', email);
@@ -196,7 +199,7 @@ if (r && (r.reason === 'invalid' || r.reason === 'domain' || r.reason === 'forma
 return fail('Something went wrong. Please try again.');
 }
 
-var leadId = null;
+var leadId = null, VERIFIED = false;
 function askName(r, email) {
 leadId = r.lead_id || null;
 form.hidden = true; document.getElementById('mailNote').hidden = true;
@@ -235,7 +238,7 @@ post({ action: 'form', name_later: true, hp: (document.getElementById('hp_field'
 .then(function (r) {
 if (!r || !r.ok) return showProblem(r);
 ev_('success', MODE + (window.OFFER ? '|offer=' + window.OFFER : ''));
-try { if (window.gtag) window.gtag('event', 'conversion', { send_to: CONVERSION }); } catch (e) {}
+try { if (VERIFIED && window.gtag) window.gtag('event', 'conversion', { send_to: CONVERSION }); } catch (e) {}
 askName(r, email);
 })
 .catch(function () { fail('Something went wrong. Please try again.'); });
